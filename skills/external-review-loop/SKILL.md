@@ -85,12 +85,12 @@ python3 <skill-root>/scripts/review_round.py \
 2. **Fix verified issues**: implement scoped fixes for findings you verify and agree with, following existing domain owners and repository patterns.
 3. **Verify and commit**: run all required checks for the active change. Audit tracked, untracked, and staged files for scope and sensitive data. Stage only this loop's changes and commit only after required checks pass.
 4. **Push and publish update**: refresh PR branch state before pushing and stop on concurrent changes that cannot be reconciled safely. Push with an ordinary push to the existing PR branch and confirm the live PR `head` matches the intended commit. Publish a PR update mapping every finding ID (with its few-word label, severity, and impact category) to its fix commit and verification, dispute evidence, or blocker. Update your fix-commit record.
-5. **Post a short visual round report to the user**: keep intermediate reports compressed and match this exact layout (adapt header status `✅`/`❌`, omit `→ <pushed-sha>` if unchanged, use `✅ **No prod-breaking defects so far**` when none were product-breaking, and use `⏸️` for blocked items):
+5. **Post a short visual round report to the user**: keep intermediate reports compressed and match this exact layout (adapt header status `✅`/`❌`, omit `→ <pushed-sha>` if unchanged, explicitly answer whether any **Critical or High** findings from this or the last few rounds were bad enough to have broken the product or affected production vs. being contained edge cases/tests, and use `⏸️` for blocked items):
 
    ```markdown
    ### Round <N> complete · `<reviewer>` (`<model>`) · `<reviewed-sha>` → `<pushed-sha>` · Checks ✅
 
-   **Verdict (R1–R<N>):** 🚨 **<K> prod-breaking defect(s) caught so far** (`<ID>` <Few-word label>, ...) · R<N> tally: `<n> 🚨` · `<n> 🐛` · `<n> 🧪` · `<n> 🧹`
+   **Verdict (R1–R<N>):** 🚨 **<K> prod-breaking defect(s) caught so far** (`<ID>` <Severity> <Few-word label>, ...; <High/recent-round note, e.g., "other High findings were contained edge cases" or "no Critical/High findings in recent rounds were prod-breaking">) · R<N> tally: `<n> 🚨` · `<n> 🐛` · `<n> 🧪` · `<n> 🧹`
 
    - ✅ `R<N>-1` · **Critical** · 🚨 **<Few-word label>** — <short fix note> (`<file>`)
    - ❌ `R<N>-2` · **Low** · 🧹 **<Few-word label>** — ignored; <short rationale>
@@ -113,6 +113,7 @@ python3 <skill-root>/scripts/review_round.py \
 Keep the final response compact, visual, and synthesized across the whole loop (first review through final head). Follow this exact structure and notation:
 
 - **Status header**: use `✅ Clean`, `⚠️ Incomplete coverage`, `⏸️ Blocked`, or `🛑 Budget reached`; note final published head separately if final fixes were not externally re-reviewed.
+- **Production verdict**: explicitly answer whether any **Critical or High findings** (across the loop and specifically in the last few rounds) were severe enough to have broken the product or affected production—clearly stating whether any `High` findings had real production impact or whether they were contained edge cases, test gaps, or polish.
 - **Every cited issue**: include ID, normalized severity (`Critical`/`High`/`Medium`/`Low`), impact emoji (`🚨`/`🐛`/`🧪`/`🧹`), and consistent few-word label.
 - **Findings per round table**: sum every column in the **Total** row; `🚨 Breaking` counts verified product-breaking defects and `❌ Ignored` counts disputed/declined/unfixed findings.
 - **Product decisions made**: always list every product-relevant decision made during the entire loop from Round 1 onward (behavior, API/contract, UX, defaults, error handling, or scope trade-offs) with its triggering finding ID/label and rationale—or state `None` if all changes were purely internal.
@@ -134,7 +135,7 @@ Keep the final response compact, visual, and synthesized across the whole loop (
 ### ✅ External Review Loop — Clean
 `<reviewer>` (`<model>`, `<effort>`) · <used>/<budget> rounds · `<initial-sha>` → `<final-sha>` · Checks ✅ (`<checks>`) · PR `<links>`
 
-**Production verdict:** 🚨 **Yes — <K> verified finding(s) would have affected production** (`<ID>` <Severity> **<Few-word label>**, ...). <Brief note on remaining fixes / final round.>
+**Production verdict:** 🚨 **Yes — <K> verified Critical/High finding(s) would have broken the product or affected production** (`<ID>` <Severity> **<Few-word label>**, ...). <Explicitly state whether any High findings from the last few loops would have broken the product/production or were only contained edge cases, tests, or polish.>
 
 #### Findings per round
 | Round | Critical | High | Medium | Low | 🚨 Breaking | ❌ Ignored |
